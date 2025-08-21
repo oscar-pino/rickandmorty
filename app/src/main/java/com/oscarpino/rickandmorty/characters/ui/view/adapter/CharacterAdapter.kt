@@ -1,0 +1,86 @@
+package com.oscarpino.rickandmorty.characters.ui.view.adapter
+
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.oscarpino.data.model.Characters
+import com.oscarpino.rickandmorty.R
+import com.oscarpino.rickandmorty.databinding.ItemCharacterBinding
+
+class CharacterAdapter() : RecyclerView.Adapter<CharacterAdapter.CharacterViewHolder>() {
+
+    private val charactersList = mutableListOf<Characters>()
+
+    fun loadCharacters(charactersList: List<Characters>) {
+        this.charactersList.clear()
+        this.charactersList.addAll(charactersList)
+        notifyDataSetChanged()
+    }
+
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int
+    ): CharacterViewHolder {
+
+        val binding =
+            ItemCharacterBinding.inflate(LayoutInflater.from(parent.context), parent, false)
+        return CharacterViewHolder(binding)
+    }
+
+    override fun onBindViewHolder(
+        holder: CharacterViewHolder,
+        position: Int
+    ) {
+        val character = charactersList[position]
+        holder.bind(character)
+
+    }
+
+    override fun getItemCount() = charactersList.size
+
+    class CharacterViewHolder(private val binding: ItemCharacterBinding) :
+        RecyclerView.ViewHolder(binding.root) {
+
+        fun bind(character: Characters) {
+            binding.name.setText(character.name)
+            binding.species.setText("specie: ${character.species}")
+            val characterType = character.type.takeIf { it.isNotEmpty() } ?: "undifined"
+            binding.type.setText("type: $characterType")
+            binding.gender.setText("gender: ${character.gender}")
+            setImage(character.image)
+            setGender(character.gender)
+            binding.cardCharacter.visibility = if (character.visible){
+                View.VISIBLE
+            }else{
+                View.GONE
+            }
+        }
+
+        fun setImage(url: String) {
+            Glide.with(binding.root.context)
+                .load(url)
+                .circleCrop()
+                .into(binding.imageCharacter)
+        }
+
+        fun setGender(gender: String) {
+            val id = when (gender) {
+                "Female" -> {
+                    R.drawable.female
+                }
+
+                "Male" -> {
+                    R.drawable.male
+                }
+
+                else -> {
+                    R.drawable.ic_launcher_foreground
+                }
+            }
+            binding.imgGender.setImageResource(id)
+        }
+    }
+}
+
